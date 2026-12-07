@@ -1,14 +1,15 @@
 {
   "name": "horaporextenso",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "validate": "npm run lint && npm run typecheck && npm test && npm run build && npm audit --audit-level=low"
   },
   "dependencies": {
     "next": "16.5.1",
