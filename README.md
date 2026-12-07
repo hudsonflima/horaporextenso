@@ -1,60 +1,68 @@
 # Hora por Extenso
 
-Conversor de horas e minutos para texto em português brasileiro, com interface cinematográfica, ampulheta animada e glassmorphism. Projeto baseado no Next.js 14, React 18, TypeScript e Tailwind CSS 3.
+Conversor gratuito de horas e minutos em palavras, em português brasileiro e no formato de 24 horas. Interface cinematográfica com ampulheta animada, glassmorphism, temas Amber Dark e Champagne Light e animação de máquina de escrever no resultado.
 
-## Executar localmente
+Stack: Next.js 16.5.1 (App Router, Turbopack e exportação estática), React 19.3.1, TypeScript 5.9, Tailwind CSS 3.4 e Node.js 26.x (conforme `package.json`). Não necessita de backend, banco de dados, fontes remotas ou bibliotecas de animação.
 
-Requer Node.js 18.17 ou superior (prefira uma versão LTS compatível) e npm. Na pasta que contém o `package.json`:
+## Desenvolvimento local
 
-```bash
+```powershell
 npm ci
 npm run dev
 ```
 
-Acesse `http://localhost:3000`. Digite `14:30` (ou `1430`) para obter `Quatorze horas e trinta minutos`. Copie o resultado usando o botão de cópia. A área de transferência requer HTTPS ou localhost, conforme as permissões do navegador.
+Acesse `http://localhost:3000`. Digite `14:30` (ou `1430`) e converta para `Quatorze horas e trinta minutos`. O botão Copiar usa a área de transferência do navegador (HTTPS ou localhost, conforme permissões). Horários inválidos são rejeitados.
 
-## Temas Dark e Light
+O tema escuro é o padrão; o botão de sol/lua alterna o tema e salva a preferência em `localStorage` quando disponível. A preferência é recuperada antes da pintura. O resultado animado revela uma string progressivamente a cada 40 ms, com limpeza de temporizadores e respeito a movimento reduzido. A cópia usa sempre o texto completo.
 
-O tema âmbar escuro é o padrão na primeira visita. Clique no sol no canto superior direito para ativar o tema claro, em tons de marfim, e na lua para voltar ao escuro. A seleção é gravada em `localStorage` (`hora-por-extenso-theme`) e recuperada antes da pintura da página. Não é necessário recarregar; o formulário permanece montado. Se o navegador bloquear o armazenamento, a alternância funciona durante a sessão atual.
+## SEO e segurança HTTP
 
-A imagem WebP e as animações são compartilhadas pelos dois temas; a aparência é controlada por variáveis CSS em `src/app/globals.css`. O botão de tema é um pequeno componente cliente com SVGs nativos e `aria-pressed`, sem novas dependências.
+- `src/lib/seo.mjs`: configuração compartilhada de título, descrição, URL canônica e JSON-LD.
+- `src/app/layout.tsx`: metadados, Open Graph, Twitter Card, `lang` e inicialização de tema.
+- `src/app/robots.ts` e `src/app/sitemap.ts`: arquivos gerados no build estático.
+- `public/social-preview.jpg`: recorte da imagem original, 1200 × 630 px, para compartilhamento.
+- `vercel.json`: cabeçalhos HTTP básicos na hospedagem. O CSP deve ser avaliado separadamente, pois existem scripts inline de inicialização e do Next.js.
 
-## Testes e produção
+### Domínio canônico (importante)
 
-```bash
-npm test
-npm run lint
-npm run build
-npm start
+A variável de ambiente `SITE_URL` tem prioridade e deve ser a origem HTTPS pública de produção, sem caminho, query ou fragmento (por exemplo, `https://example.com`). Configure-a na Vercel caso use domínio personalizado ou queira escolher explicitamente o endereço principal. Se ela não for definida, o código utiliza `VERCEL_PROJECT_PRODUCTION_URL`, desde que os system environment variables da Vercel estejam disponíveis no build.
+
+Em builds preview/development ou sem domínio válido, a página recebe `noindex`, e o sitemap fica vazio. Isso evita indexar previews ou publicar uma canonical errada. **Antes de lançar, confirme que a produção contém a canonical correta e não contém `noindex` ou um cabeçalho `X-Robots-Tag: noindex`.** Não use o domínio temporário de um deployment como canonical. Alterações de ambiente exigem novo build/deploy.
+
+A marcação JSON-LD descreve o aplicativo gratuito e não contém avaliações inventadas. Ela não garante rich results nem ranking.
+
+## Validação e exportação estática
+
+No PowerShell, configure a origem pública confirmada (substitua o domínio ilustrativo):
+
+```powershell
+$env:SITE_URL = 'https://example.com'
+npm run validate
+node scripts/check-seo.mjs
 ```
 
-Os 21 testes nativos do Node.js não dependem de bibliotecas externas: 13 cobrem exemplos, limites, formatos inválidos e todas as 1.440 combinações de horas e minutos; 8 cobrem alternância dos temas, armazenamento simulado, restauração, valor inválido e indisponibilidade do armazenamento. O build do Next.js deve ser executado após a instalação das dependências.
+O pipeline executa ESLint sem avisos, checagem TypeScript, testes nativos Node.js, build e auditoria de dependências. Há 21 testes anteriores para conversão e temas e 8 novos testes para SEO. O script `check-seo.mjs` verifica os arquivos efetivamente gerados em `out/`, canonical, meta robots, título, descrição, compartilhamento, JSON-LD, imagem, robots e sitemap. Não é um teste do servidor público nem do Lighthouse.
 
-## Design e desempenho
+```powershell
+python -m http.server 8080 --directory out --bind 127.0.0.1
+```
 
-- A imagem original está em `public/hourglass.webp` (1000 × 667, aproximadamente 29 KB). A camada animada tem opacidade de 50% sobre fundo preto, com zoom/pan suave, reflexos animados na areia e gradiente escuro para legibilidade.
-- O painel usa `backdrop-filter`, transparência, bordas delicadas e fallback opaco em navegadores sem suporte. Layout responsivo e preferência de movimento reduzido respeitada.
-- Entrada escalonada em seis etapas (atrasos de 120 a 620 ms), resultado animado, validação inline e feedback acessível de cópia.
-- Sem bibliotecas de animação, fontes remotas ou pacote de ícones. Ícones são SVGs inline; cabeçalho e rodapé são componentes de servidor, com um pequeno componente cliente no cabeçalho para alternar o tema.
-- Tailwind compila apenas as classes encontradas no código-fonte; o build de produção do Next.js utiliza minificação SWC de JavaScript, otimização/minificação de CSS e HTML pré-renderizado. `compress: true` habilita compressão gzip no servidor Next.js quando aplicável. Em hospedagem gerenciada, a compressão HTTP é responsabilidade da plataforma. Não há minificação manual do JSX.
+Acesse `http://localhost:8080`. Não use `next start` para a distribuição com `output: 'export'`.
 
 ## Deploy na Vercel
 
-Envie o projeto para um repositório Git e importe-o na Vercel com o preset Next.js. Não são necessárias variáveis de ambiente nem serviços externos. O framework detecta a instalação e o build padrão. Verifique dependências e atualizações de segurança antes de publicar; as versões do framework foram preservadas do projeto original.
+O repositório utiliza a branch `main` para deploy. Mantenha Node.js 26.x, `npm ci`, comando de build `npm run validate` (se configurado no projeto) e exportação `out/`. A configuração `SITE_URL` é opcional quando a Vercel expõe o domínio de produção correto. Confirme os cabeçalhos HTTP e a ausência de bloqueios de indexação no endereço público. Não há serviços externos obrigatórios.
 
-## Validação realizada
+## Auditoria Lighthouse (baseline e pós-alteração)
 
-- 21/21 testes unitários aprovados; sintaxe TSX verificada com transpileModule do TypeScript (não substitui a checagem integral de tipos).
-- Chromium: prévia estática baseada no JSX e CSS do projeto, com Tailwind 4 disponível no ambiente apenas para a prévia, armazenamento simulado e eventos do botão ligados ao módulo real de temas. Verificados: ícones, troca por teclado e clique, opacidade da imagem, glassmorphism, preferência de movimento reduzido, ausência de overflow horizontal em 390 px e restauração simulada. Não equivale a um teste E2E do React/Next.js.
-- O registro npm está inacessível no ambiente de edição (EAI_AGAIN). O build, lint, hidratação do React e armazenamento real devem ser validados no projeto local.
+1. Abra a URL pública em janela anônima, F12 → Lighthouse → Navigation → Mobile. Selecione Performance, Accessibility, Best Practices e SEO.
+2. Execute também Desktop. Repita cada perfil três vezes em condições semelhantes, usando a mediana; conserve relatórios JSON/HTML para comparação.
+3. Registre FCP, LCP, TBT, CLS e Speed Index. Os dados de campo do CrUX/INP podem não existir para um site de baixo tráfego.
+4. Verifique a página nos dois temas, o teclado, a cópia, a digitação progressiva, a preferência de movimento reduzido e a estabilidade do layout. O Lighthouse não comprova conformidade integral WCAG.
+5. Compare os resultados antes/depois. Só otimize animações, blur, carregamento do fundo ou scripts com base em medições. Avalie um controle de pausa para a animação contínua de fundo e areia.
 
-### Checklist manual de aceitação
+## Histórico
 
-1. Execute `npm test`, `npm run lint`, `npm run build` e `npm run dev`.
-2. Em uma janela anônima, confirme que o tema escuro é o padrão; clique no sol e confirme a lua e o tema claro.
-3. Digite 23:59, converta, alterne os temas e confirme que o horário e o resultado continuam na tela. Teste também a cópia e a validação de 24:00 nos dois temas.
-4. Recarregue a página em cada tema e confirme que a preferência permanece; use Tab/Enter/Espaço para testar o botão.
-5. Verifique o layout em 390 px e a ausência de erros de hidratação no console.
-6. Antes de publicar, execute `npm audit` e `npm audit --omit=dev`. As dependências e o lockfile permanecem iguais aos da versão anterior; esta atualização visual não corrige os alertas de segurança. Evite `npm audit fix --force` sem revisar as mudanças de versão.
+A versão 2.0.0 foi homologada localmente e publicada na Vercel; o código recebeu configuração de Node.js 26.x, melhoria de H1 e efeito Typewriter. O pacote de melhorias SEO é candidato à versão 2.1.0, condicionado à validação e medição em produção. Não modifica as dependências nem os componentes interativos.
 
-Desenvolvido por Hudson Lima. Links originais do autor preservados.
+Desenvolvido por Hudson Lima.
