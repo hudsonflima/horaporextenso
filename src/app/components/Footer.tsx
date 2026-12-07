@@ -1,3 +1,5 @@
+import MobileParallax from './MobileParallax';
+
 export default function Footer() {
   return (
     <footer className="site-footer mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs sm:px-10 sm:py-8">
@@ -9,6 +11,7 @@ export default function Footer() {
         <input id="pause-background-motion" type="checkbox" />
         Pausar animação de fundo
       </label>
+      <MobileParallax />
     </footer>
   );
 }
