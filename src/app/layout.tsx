@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  verification: {
+    google: '3rToed02QFO0P1mQ2gghgS2NShnDf5k1rAeidoUPfSc',
+  },
   ...(siteUrl ? {
     metadataBase: new URL(siteUrl),
     alternates: { canonical: `${siteUrl}/` },
