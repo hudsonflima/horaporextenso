@@ -39,7 +39,7 @@ export default function HoraExtenso() {
     <section className="glass-card w-full max-w-lg" aria-labelledby="titulo-conversor">
       <div className="card-content">
         <div className="eyebrow reveal reveal-1"><span className="eyebrow-line" /> O TEMPO EM PALAVRAS</div>
-        <h1 id="titulo-conversor" className="hero-title reveal reveal-2 mt-5">Cada hora,<br /><span>uma expressão.</span></h1>
+        <h1 id="titulo-conversor" className="hero-title reveal reveal-2 mt-5">Conversor<br /><span>horas e minutos em extenso.</span></h1>
         <p className="intro-copy reveal reveal-3 mt-4 text-sm leading-relaxed sm:text-base">Transforme horas e minutos em palavras, de um jeito simples e preciso.</p>
 
         <form onSubmit={converter} noValidate className="mt-8" aria-label="Conversor de horas">
