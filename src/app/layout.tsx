@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   verification: {
-    google: '3rToed02QFO0P1mQ2gghgS2NShnDf5k1rAeidoUPfSc',
+    google: '_17PD2q-3J3X_D66-tjQbsH-JxIzCtrTNFTaegvtXSg',
   },
   ...(siteUrl ? {
     metadataBase: new URL(siteUrl),
