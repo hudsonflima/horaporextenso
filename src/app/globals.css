@@ -142,6 +142,35 @@ body {
   animation-play-state: paused;
 }
 
+.background-scene[data-parallax-active] .background-photo {
+  animation: none;
+  transform: scale(1.10);
+  transform-origin: center;
+}
+
+.background-scene[data-parallax-active] .background-art {
+  translate: var(--parallax-x, 0px) var(--parallax-y, 0px);
+}
+
+.parallax-permission:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--link);
+  background: var(--icon-bg);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.parallax-permission:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+
 .background-shade {
   position: absolute;
   inset: 0;
