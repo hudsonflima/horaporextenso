@@ -1,11 +1,73 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { converterHora } from '../../lib/hora-extenso.mjs';
+
+const TYPEWRITER_STEP = 40;
+
+function TypewriterResult({ texto }: { texto: string }) {
+  const [visibleCount, setVisibleCount] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? texto.length
+      : 0
+  );
+
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer: number | undefined;
+    let count = 0;
+
+    function stop() {
+      if (timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    }
+
+    function finish() {
+      stop();
+      setVisibleCount(texto.length);
+    }
+
+    function handleMotionChange(event: MediaQueryListEvent) {
+      if (event.matches) finish();
+    }
+
+    // O resultado é montado apenas após uma conversão no navegador.
+    if (motion.matches) {
+      // Também cobre uma mudança de preferência entre o render e o efeito.
+      timer = window.setInterval(finish, TYPEWRITER_STEP);
+    } else {
+      timer = window.setInterval(() => {
+        count += 1;
+        setVisibleCount(Math.min(count, texto.length));
+        if (count >= texto.length) stop();
+      }, TYPEWRITER_STEP);
+    }
+    motion.addEventListener('change', handleMotionChange);
+
+    return () => {
+      stop();
+      motion.removeEventListener('change', handleMotionChange);
+    };
+  }, [texto]);
+
+  return (
+    <p className="result-text">
+      <span className="sr-only select-none">{texto}</span>
+      <span className="typewriter-reserve" aria-hidden="true">{texto}</span>
+      <span className="typewriter-output" aria-hidden="true">
+        {texto.slice(0, visibleCount)}
+        {visibleCount < texto.length && <span className="typewriter-caret" />}
+      </span>
+    </p>
+  );
+}
 
 export default function HoraExtenso() {
   const [hora, setHora] = useState('');
   const [resultado, setResultado] = useState('');
+  const [animationKey, setAnimationKey] = useState(0);
   const [erro, setErro] = useState('');
   const [copia, setCopia] = useState<'idle' | 'ok' | 'error'>('idle');
 
@@ -23,6 +85,9 @@ export default function HoraExtenso() {
     setResultado(texto ?? '');
     setErro(texto === null ? 'Digite uma hora válida entre 00:00 e 23:59.' : '');
     setCopia('idle');
+
+    // Reinicia a digitação inclusive ao converter o mesmo horário.
+    if (texto !== null) setAnimationKey((key) => key + 1);
   }
 
   async function copiar() {
@@ -39,7 +104,10 @@ export default function HoraExtenso() {
     <section className="glass-card w-full max-w-lg" aria-labelledby="titulo-conversor">
       <div className="card-content">
         <div className="eyebrow reveal reveal-1"><span className="eyebrow-line" /> O TEMPO EM PALAVRAS</div>
-        <h1 id="titulo-conversor" className="hero-title reveal reveal-2 mt-5">Conversor<br /><span>horas e minutos em extenso.</span></h1>
+        <h1 id="titulo-conversor" className="hero-title reveal reveal-2 mt-5">
+          Conversor de<br />
+          <span>horas e minutos em extenso.</span>
+        </h1>
         <p className="intro-copy reveal reveal-3 mt-4 text-sm leading-relaxed sm:text-base">Transforme horas e minutos em palavras, de um jeito simples e preciso.</p>
 
         <form onSubmit={converter} noValidate className="mt-8" aria-label="Conversor de horas">
@@ -71,7 +139,11 @@ export default function HoraExtenso() {
             </button>}
           </div>
           <div aria-live="polite" aria-atomic="true" className="result-box">
-            {resultado ? <p key={resultado} className="result-text">{resultado}</p> : <p className="result-placeholder">Sua hora por extenso aparecerá aqui.</p>}
+            {resultado ? (
+              <TypewriterResult key={animationKey} texto={resultado} />
+            ) : (
+              <p className="result-placeholder">Sua hora por extenso aparecerá aqui.</p>
+            )}
           </div>
           <p aria-live="polite" className={copia === 'error' ? 'mt-2 text-xs field-error' : 'sr-only'}>{copia === 'ok' ? 'Texto copiado para a área de transferência.' : copia === 'error' ? 'Não foi possível copiar. Selecione o texto e copie manualmente.' : ''}</p>
         </div>

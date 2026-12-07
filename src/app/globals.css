@@ -130,7 +130,29 @@ body { margin: 0; color: var(--ink); font-family: system-ui, -apple-system, Blin
 .result-label { color: var(--gold); }
 .result-box { display: flex; align-items: center; min-height: 68px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--result-bg); overflow-wrap: anywhere; }
 .result-placeholder { color: var(--muted); font-size: .85rem; }
-.result-text { font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; line-height: 1.4; color: var(--result); animation: result-enter .35s ease-out both; }
+/* A frase completa reserva espaço; apenas uma string visível é digitada. */
+.result-text {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  color: var(--result);
+}
+.typewriter-reserve, .typewriter-output { grid-area: 1 / 1; min-width: 0; }
+.typewriter-reserve { visibility: hidden; user-select: none; }
+.typewriter-caret { position: relative; }
+.typewriter-caret::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: .14em;
+  width: 1px;
+  height: .9em;
+  background: var(--gold);
+  pointer-events: none;
+}
 .copy-button { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; color: var(--gold); font-size: .72rem; transition: background .2s, border-color .2s; }
 .copy-button:hover { background: #e7b97815; border-color: #e7b97870; }
 .reveal { animation: reveal .62s cubic-bezier(.2,.8,.2,1) backwards; }
@@ -144,7 +166,6 @@ body { margin: 0; color: var(--ink); font-family: system-ui, -apple-system, Blin
 @keyframes sand-fall { to { background-position: 0 12px; } }
 @keyframes card-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes result-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .brand-link, .field-label { color: var(--brand); }
 .field-error { color: var(--error); }
 .theme-toggle {
@@ -172,5 +193,6 @@ body, .hero-title, .hero-title span, .brand-link, .field-label, .intro-copy,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .background-photo, .glass-card, .reveal { transform: none; }
-  .sand-stream { display: none; }
+  .sand-stream, .typewriter-output { display: none; }
+  .typewriter-reserve { visibility: visible; user-select: text; }
 }
