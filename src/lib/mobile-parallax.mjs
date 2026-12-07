@@ -33,7 +33,8 @@ export function smoothOffset(current, target, elapsed) {
  */
 export function installMobileParallax(win, scene, pause, button, status) {
   if (!isMobileDevice(win.navigator) || !win.isSecureContext
-    || !win.DeviceOrientationEvent || !win.CSS?.supports('translate', '1px 1px')) return () => {};
+    || !win.DeviceOrientationEvent || !win.CSS?.supports('translate', '1px 1px')
+    || !win.CSS.supports('selector(:has(*))')) return () => {};
 
   const doc = win.document;
   const reduced = win.matchMedia('(prefers-reduced-motion: reduce)');
