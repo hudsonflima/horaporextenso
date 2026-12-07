@@ -120,11 +120,24 @@ body {
   top: 45.8%;
   width: .28%;
   height: 15.8%;
-  background: repeating-linear-gradient(180deg, transparent 0 5px, #ffdfa0c0 5px 7px, transparent 7px 12px);
   opacity: .65;
-  animation: sand-fall .85s linear infinite;
   pointer-events: none;
+  overflow: hidden;
   mask-image: linear-gradient(transparent, #000 12%, #000 85%, transparent);
+}
+
+/* A máscara permanece fixa; só o padrão periódico se desloca. */
+.sand-stream::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0 0;
+  background: repeating-linear-gradient(180deg, transparent 0 5px, #ffdfa0c0 5px 7px, transparent 7px 12px);
+  animation: sand-fall .85s linear infinite;
+}
+
+.site-shell:has(#pause-background-motion:checked) .background-photo,
+.site-shell:has(#pause-background-motion:checked) .sand-stream::before {
+  animation-play-state: paused;
 }
 
 .background-shade {
@@ -172,6 +185,28 @@ body {
 
 .site-footer a:hover {
   color: var(--link-hover);
+}
+
+/* Controle nativo, sem hidratação ou novos scripts. */
+.motion-control {
+  display: none;
+}
+
+@supports selector(:has(*)) {
+  .motion-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+}
+
+.motion-control input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--gold);
 }
 
 .glass-card {
@@ -431,8 +466,12 @@ body {
 }
 
 @keyframes sand-fall {
+  from {
+    transform: translateY(0);
+  }
+
   to {
-    background-position: 0 12px;
+    transform: translateY(12px);
   }
 }
 
@@ -558,6 +597,7 @@ body,
   }
 
   .sand-stream,
+  .motion-control,
   .typewriter-output {
     display: none;
   }
