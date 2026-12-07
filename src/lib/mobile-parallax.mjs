@@ -83,7 +83,7 @@ export function installMobileParallax(win, scene, pause, button, status) {
     } else {
       target = tiltOffset(event.beta, event.gamma, origin, angle, anchor);
     }
-    scene.setAttribute('data-parallax-active', '');
+    if (!scene.hasAttribute('data-parallax-active')) scene.setAttribute('data-parallax-active', '');
     if (!frame && (Math.abs(current.x - target.x) > .15 || Math.abs(current.y - target.y) > .15)) {
       frame = win.requestAnimationFrame(tick);
     }
