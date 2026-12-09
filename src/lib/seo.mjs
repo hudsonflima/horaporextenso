@@ -1,6 +1,6 @@
 export const SITE_NAME = 'Hora por Extenso';
 export const SITE_TITLE = 'Conversor de Horas e Minutos por Extenso | Hora por Extenso';
-export const SITE_DESCRIPTION = 'Converta horas e minutos por extenso em português, no formato de 24 horas. Conversor online gratuito: digite 14:30, por exemplo, e copie o resultado.';
+export const SITE_DESCRIPTION = 'Converta horas e minutos por extenso em português, inclusive durações de até 999 horas e 59 minutos. Conversor online gratuito: digite 125:30 e copie o resultado.';
 export const SOCIAL_IMAGE = '/social-preview.jpg';
 
 /**
