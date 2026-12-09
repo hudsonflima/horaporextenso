@@ -1,6 +1,6 @@
 # Hora por Extenso
 
-Conversor gratuito de horas e minutos em palavras, em português brasileiro e no formato de 24 horas. Interface cinematográfica com ampulheta animada, glassmorphism, temas Amber Dark e Champagne Light e animação de máquina de escrever no resultado.
+Conversor gratuito de horas e minutos em palavras, em português brasileiro, para durações acumuladas de 00:00 a 999:59. Interface cinematográfica com ampulheta animada, glassmorphism, temas Amber Dark e Champagne Light e animação de máquina de escrever no resultado.
 
 Stack: Next.js 16.5.1 (App Router, Turbopack e exportação estática), React 19.3.1, TypeScript 5.9, Tailwind CSS 3.4 e Node.js 26.x (conforme `package.json`). Não necessita de backend, banco de dados, fontes remotas ou bibliotecas de animação.
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Acesse `http://localhost:3000`. Digite `14:30` (ou `1430`) e converta para `Quatorze horas e trinta minutos`. O botão Copiar usa a área de transferência do navegador (HTTPS ou localhost, conforme permissões). Horários inválidos são rejeitados.
+Acesse `http://localhost:3000`. Digite `14:30` (ou `1430`) e converta para `Quatorze horas e trinta minutos`. O botão Copiar usa a área de transferência do navegador (HTTPS ou localhost, conforme permissões). Digite também `125:30` ou `12530` para `Cento e vinte e cinco horas e trinta minutos`; `999` representa 999 horas inteiras. Entradas de um a três dígitos representam horas inteiras; quatro ou cinco dígitos reservam os dois últimos para minutos. Durações inválidas são rejeitadas.
 
 O tema escuro é o padrão; o botão de sol/lua alterna o tema e salva a preferência em `localStorage` quando disponível. A preferência é recuperada antes da pintura. O resultado animado revela uma string progressivamente a cada 40 ms, com limpeza de temporizadores e respeito a movimento reduzido. A cópia usa sempre o texto completo.
 
@@ -41,7 +41,7 @@ npm run validate
 node scripts/check-seo.mjs
 ```
 
-O pipeline executa ESLint sem avisos, checagem TypeScript, testes nativos Node.js, build e auditoria de dependências. Há 21 testes anteriores para conversão e temas e 8 novos testes para SEO. O script `check-seo.mjs` verifica os arquivos efetivamente gerados em `out/`, canonical, meta robots, título, descrição, compartilhamento, JSON-LD, imagem, robots e sitemap. Não é um teste do servidor público nem do Lighthouse.
+O pipeline executa ESLint sem avisos, checagem TypeScript, testes nativos Node.js, build e auditoria de dependências. A suíte inclui testes de conversão, temas e SEO, com cobertura das 60.000 combinações de horas e minutos. O script `check-seo.mjs` verifica os arquivos efetivamente gerados em `out/`, canonical, meta robots, título, descrição, compartilhamento, JSON-LD, imagem, robots e sitemap. Não é um teste do servidor público nem do Lighthouse.
 
 ```powershell
 python -m http.server 8080 --directory out --bind 127.0.0.1
