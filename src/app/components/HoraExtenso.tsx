@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { converterHora } from '../../lib/hora-extenso.mjs';
+import { converterHora, normalizarHora } from '../../lib/hora-extenso.mjs';
 
 const TYPEWRITER_STEP = 40;
 
@@ -72,8 +72,8 @@ export default function HoraExtenso() {
   const [copia, setCopia] = useState<'idle' | 'ok' | 'error'>('idle');
 
   function atualizarHora(valor: string) {
-    // O teclado numérico permite digitar 1430 e obter 14:30.
-    setHora(/^\d{3,4}$/.test(valor) ? `${valor.slice(0, 2)}:${valor.slice(2)}` : valor);
+    // Preserve a digitação até converter, sem inserir dois-pontos prematuramente.
+    setHora(valor);
     setResultado('');
     setErro('');
     setCopia('idle');
@@ -82,8 +82,10 @@ export default function HoraExtenso() {
   function converter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const texto = converterHora(hora);
+    const duracao = normalizarHora(hora);
+    if (duracao !== null) setHora(duracao);
     setResultado(texto ?? '');
-    setErro(texto === null ? 'Digite uma hora válida entre 00:00 e 23:59.' : '');
+    setErro(texto === null ? 'Digite uma duração válida de 00:00 a 999:59, com minutos de 00 a 59.' : '');
     setCopia('idle');
 
     // Reinicia a digitação inclusive ao converter o mesmo horário.
@@ -108,20 +110,20 @@ export default function HoraExtenso() {
           Conversor de<br />
           <span>horas e minutos em extenso.</span>
         </h1>
-        <p className="intro-copy reveal reveal-3 mt-4 text-sm leading-relaxed sm:text-base">Transforme horas e minutos em palavras, de um jeito simples e preciso.</p>
+        <p className="intro-copy reveal reveal-3 mt-4 text-sm leading-relaxed sm:text-base">Transforme horas e minutos em palavras, inclusive durações acumuladas de até 999 horas e 59 minutos.</p>
 
         <form onSubmit={converter} noValidate className="mt-8" aria-label="Conversor de horas">
           <div className="reveal reveal-4">
             <div className="mb-3 flex items-baseline justify-between gap-2">
-              <label htmlFor="horaInput" className="text-sm font-medium field-label">Digite a hora</label>
-              <span className="field-hint text-xs">Formato 24h</span>
+              <label htmlFor="horaInput" className="text-sm font-medium field-label">Digite a duração</label>
+              <span className="field-hint text-xs">Até 999h</span>
             </div>
             <div className="time-field">
               <svg className="field-icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-              <input id="horaInput" name="hora" type="text" inputMode="numeric" autoComplete="off" spellCheck={false} required maxLength={5} placeholder="00:00" value={hora} onChange={(e) => atualizarHora(e.target.value)} aria-invalid={!!erro} aria-describedby={erro ? 'hora-ajuda hora-erro' : 'hora-ajuda'} />
-              <span className="field-format" aria-hidden="true">HH:MM</span>
+              <input id="horaInput" name="hora" type="text" inputMode="numeric" autoComplete="off" spellCheck={false} required placeholder="00:00" value={hora} onChange={(e) => atualizarHora(e.target.value)} aria-invalid={!!erro} aria-describedby={erro ? 'hora-ajuda hora-erro' : 'hora-ajuda'} />
+              <span className="field-format" aria-hidden="true">H:MM</span>
             </div>
-            <p id="hora-ajuda" className="field-hint mt-2 text-xs">Ex.: 14:30 ou digite apenas os quatro números.</p>
+            <p id="hora-ajuda" className="field-hint mt-2 text-xs">Ex.: 125:30, 12530 ou 125 para horas inteiras.</p>
             {erro && <p id="hora-erro" role="alert" className="mt-2 text-xs field-error">{erro}</p>}
           </div>
           <button type="submit" className="primary-button reveal reveal-5 mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl px-4 py-3.5 text-sm font-semibold">
