@@ -62,6 +62,12 @@
 
 html {
   background: var(--page);
+  scrollbar-width: none;
+}
+
+/* Oculta somente a barra de rolagem da página, sem bloquear o scroll. */
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {
