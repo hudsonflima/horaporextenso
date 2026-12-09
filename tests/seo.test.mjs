@@ -38,6 +38,6 @@ test('schema descreve conversor gratuito sem inventar avaliações', () => {
 });
 test('metadados descrevem o serviço em português', () => {
   assert.match(SITE_TITLE, /Horas e Minutos por Extenso/);
-  assert.match(SITE_DESCRIPTION, /24 horas/);
+  assert.match(SITE_DESCRIPTION, /999 horas/);
   assert.match(SITE_DESCRIPTION, /gratuito/);
 });
